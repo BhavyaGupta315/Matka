@@ -72,13 +72,7 @@ export function startGame(room: Room, byId: string): Room {
 }
 
 function dealValidPair(): [Card, Card] {
-  let pair = dealTwoSorted();
-  let guard = 0;
-  while (needsRedeal(pair[0], pair[1]) && guard < 50) {
-    pair = dealTwoSorted();
-    guard++;
-  }
-  return pair;
+  return dealTwoSorted();
 }
 
 export function redeal(room: Room, byId: string): Room {

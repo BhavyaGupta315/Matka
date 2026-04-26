@@ -8,9 +8,16 @@ interface Props {
   size?: "lg" | "md" | "sm";
   placeholder?: boolean;
   flipKey?: string;
+  delayMs?: number;
 }
 
-export default function Card({ card, size = "lg", placeholder = false, flipKey }: Props) {
+export default function Card({
+  card,
+  size = "lg",
+  placeholder = false,
+  flipKey,
+  delayMs = 0,
+}: Props) {
   const dims =
     size === "lg"
       ? "w-[88px] h-[124px] sm:w-[110px] sm:h-[154px] text-3xl sm:text-4xl"
@@ -33,7 +40,11 @@ export default function Card({ card, size = "lg", placeholder = false, flipKey }
     <div
       key={flipKey}
       className={`${dims} card-face rounded-xl relative animate-flipIn select-none`}
-      style={{ color: red ? "#b8202a" : "#111" }}
+      style={{
+        color: red ? "#b8202a" : "#111",
+        animationDelay: delayMs ? `${delayMs}ms` : undefined,
+        animationFillMode: "both",
+      }}
     >
       <div className="absolute top-1.5 left-2 leading-none">
         <div className="font-display font-bold">{card.rank}</div>

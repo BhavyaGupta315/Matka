@@ -31,18 +31,34 @@ export default function GameScreen({ room, playerId }: Props) {
   const dealtNeedsRedeal = !!dealt && needsRedeal(dealt[0], dealt[1]);
   const winCount = dealt ? winningCount(dealt[0], dealt[1]) : 0;
 
+  const [showResult, setShowResult] = useState(false);
+  const resultTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => {
+    if (resultTimerRef.current) clearTimeout(resultTimerRef.current);
+    if (room.awaitingResolve && room.lastResult) {
+      setShowResult(false);
+      resultTimerRef.current = setTimeout(() => setShowResult(true), 600);
+    } else {
+      setShowResult(false);
+    }
+    return () => {
+      if (resultTimerRef.current) clearTimeout(resultTimerRef.current);
+    };
+  }, [room.awaitingResolve, room.updatedAt, room.lastResult]);
+
   useEffect(() => {
     if (!room.awaitingResolve) return;
     if (room.potEmpty) return;
-    if (!isMyTurn) return;
     if (advanceRef.current) clearTimeout(advanceRef.current);
+    const myIndex = room.players.findIndex((p) => p.id === playerId);
+    const offset = isMyTurn ? 0 : 250 + myIndex * 120;
     advanceRef.current = setTimeout(() => {
       callAction(room.code, { kind: "next" });
-    }, RESULT_HOLD_MS);
+    }, RESULT_HOLD_MS + offset);
     return () => {
       if (advanceRef.current) clearTimeout(advanceRef.current);
     };
-  }, [room.awaitingResolve, room.potEmpty, room.updatedAt, isMyTurn, room.code]);
+  }, [room.awaitingResolve, room.potEmpty, room.updatedAt, isMyTurn, room.code, playerId, room.players]);
 
   const submit = async (body: Record<string, unknown>) => {
     setBusy(true);
@@ -59,8 +75,6 @@ export default function GameScreen({ room, playerId }: Props) {
   const onRedeal = () => submit({ kind: "redeal", playerId });
   const onNewRound = () => submit({ kind: "newRound", playerId, mode: "carry" });
   const onNewRoundReset = () => submit({ kind: "newRound", playerId, mode: "reset" });
-
-  const showThirdSlot = room.awaitingResolve || room.thirdCard !== null;
 
   return (
     <main className="min-h-screen flex flex-col px-4 sm:px-6 py-5 max-w-3xl mx-auto w-full">
@@ -92,13 +106,14 @@ export default function GameScreen({ room, playerId }: Props) {
         {!room.potEmpty && dealt && (
           <>
             <div className="flex items-center justify-center gap-3 sm:gap-6">
-              <Card card={dealt[0]} flipKey={`${room.updatedAt}-l`} />
+              <Card card={dealt[0]} flipKey={`${room.updatedAt}-l`} delayMs={0} />
               <Card
                 card={room.thirdCard}
                 placeholder={!room.thirdCard}
                 flipKey={room.thirdCard ? `${room.updatedAt}-3` : undefined}
+                delayMs={room.thirdCard ? 250 : 0}
               />
-              <Card card={dealt[1]} flipKey={`${room.updatedAt}-r`} />
+              <Card card={dealt[1]} flipKey={`${room.updatedAt}-r`} delayMs={150} />
             </div>
 
             <div className="text-center">
@@ -148,7 +163,7 @@ export default function GameScreen({ room, playerId }: Props) {
           </div>
         )}
 
-        {room.lastResult && room.awaitingResolve && (
+        {room.lastResult && room.awaitingResolve && showResult && (
           <ResultBanner result={room.lastResult} />
         )}
       </section>
