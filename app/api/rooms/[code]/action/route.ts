@@ -2,55 +2,60 @@ import { NextResponse } from "next/server";
 import { drawCard } from "@/lib/cards";
 import { newRound, nextTurn, pass, placeBet, redeal, startGame } from "@/lib/game";
 import { getRoom, setRoom } from "@/lib/store";
+import { cleanAmount, cleanCode, cleanId } from "@/lib/validate";
 import type { Room } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-type Action =
-  | { kind: "start"; playerId: string }
-  | { kind: "redeal"; playerId: string }
-  | { kind: "pass"; playerId: string }
-  | { kind: "bet"; playerId: string; amount: number }
-  | { kind: "next" }
-  | { kind: "newRound"; playerId: string; mode?: "reset" | "carry" };
-
 export async function POST(req: Request, { params }: { params: { code: string } }) {
-  const room = getRoom(params.code);
+  const code = cleanCode(params.code);
+  if (!code) return NextResponse.json({ error: "bad code" }, { status: 400 });
+  const room = getRoom(code);
   if (!room) return NextResponse.json({ error: "not found" }, { status: 404 });
 
-  let action: Action;
+  let body: unknown;
   try {
-    action = (await req.json()) as Action;
+    body = await req.json();
   } catch {
     return NextResponse.json({ error: "invalid body" }, { status: 400 });
   }
+  const action = (body ?? {}) as Record<string, unknown>;
+  const kind = typeof action.kind === "string" ? action.kind : "";
+  const playerId = cleanId(action.playerId);
 
   let updated: Room = room;
-  switch (action.kind) {
+  switch (kind) {
     case "start":
-      updated = startGame(room, action.playerId);
+      if (!playerId) return NextResponse.json({ error: "playerId required" }, { status: 400 });
+      updated = startGame(room, playerId);
       break;
     case "redeal":
-      updated = redeal(room, action.playerId);
+      if (!playerId) return NextResponse.json({ error: "playerId required" }, { status: 400 });
+      updated = redeal(room, playerId);
       break;
     case "pass":
-      updated = pass(room, action.playerId);
+      if (!playerId) return NextResponse.json({ error: "playerId required" }, { status: 400 });
+      updated = pass(room, playerId);
       break;
     case "bet": {
-      const amount = Math.floor(Number(action.amount));
-      if (!Number.isFinite(amount) || amount <= 0) {
+      if (!playerId) return NextResponse.json({ error: "playerId required" }, { status: 400 });
+      const amount = cleanAmount(action.amount);
+      if (amount === null) {
         return NextResponse.json({ error: "invalid amount" }, { status: 400 });
       }
       const third = drawCard();
-      updated = placeBet(room, action.playerId, amount, third);
+      updated = placeBet(room, playerId, amount, third);
       break;
     }
     case "next":
       updated = nextTurn(room);
       break;
-    case "newRound":
-      updated = newRound(room, action.playerId, action.mode ?? "carry");
+    case "newRound": {
+      if (!playerId) return NextResponse.json({ error: "playerId required" }, { status: 400 });
+      const mode = action.mode === "reset" ? "reset" : "carry";
+      updated = newRound(room, playerId, mode);
       break;
+    }
     default:
       return NextResponse.json({ error: "unknown action" }, { status: 400 });
   }

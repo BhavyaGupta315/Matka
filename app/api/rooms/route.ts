@@ -1,23 +1,27 @@
 import { NextResponse } from "next/server";
 import { createRoom, generateRoomCode } from "@/lib/game";
-import { hasRoom, setRoom } from "@/lib/store";
+import { deleteStaleRooms, hasRoom, setRoom } from "@/lib/store";
+import { cleanAnte, cleanId, cleanName } from "@/lib/validate";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request) {
-  let body: { name?: string; ante?: number; playerId?: string };
+  let body: unknown;
   try {
     body = await req.json();
   } catch {
     return NextResponse.json({ error: "invalid body" }, { status: 400 });
   }
+  const b = (body ?? {}) as Record<string, unknown>;
 
-  const name = (body.name ?? "").trim();
-  const ante = Math.max(1, Math.floor(Number(body.ante) || 10));
-  const playerId = (body.playerId ?? "").trim();
+  const name = cleanName(b.name);
+  const playerId = cleanId(b.playerId);
+  const ante = cleanAnte(b.ante);
 
   if (!name) return NextResponse.json({ error: "name required" }, { status: 400 });
   if (!playerId) return NextResponse.json({ error: "playerId required" }, { status: 400 });
+
+  deleteStaleRooms();
 
   let code = generateRoomCode();
   let guard = 0;
