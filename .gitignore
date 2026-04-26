@@ -18,8 +18,3 @@ yarn-error.log*
 *.pem
 .vscode
 .idea
-
-CLAUDE.md
-.claude
-.cursorrules
-.aider*
