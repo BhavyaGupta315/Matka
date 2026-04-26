@@ -33,9 +33,10 @@ export default function GameScreen({ room, playerId }: Props) {
 
   const [showResult, setShowResult] = useState(false);
   const resultTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hasResult = !!room.lastResult;
   useEffect(() => {
     if (resultTimerRef.current) clearTimeout(resultTimerRef.current);
-    if (room.awaitingResolve && room.lastResult) {
+    if (room.awaitingResolve && hasResult) {
       setShowResult(false);
       resultTimerRef.current = setTimeout(() => setShowResult(true), 600);
     } else {
@@ -44,21 +45,21 @@ export default function GameScreen({ room, playerId }: Props) {
     return () => {
       if (resultTimerRef.current) clearTimeout(resultTimerRef.current);
     };
-  }, [room.awaitingResolve, room.updatedAt, room.lastResult]);
+  }, [room.awaitingResolve, room.updatedAt, hasResult]);
 
+  const myIndex = room.players.findIndex((p) => p.id === playerId);
   useEffect(() => {
     if (!room.awaitingResolve) return;
     if (room.potEmpty) return;
     if (advanceRef.current) clearTimeout(advanceRef.current);
-    const myIndex = room.players.findIndex((p) => p.id === playerId);
-    const offset = isMyTurn ? 0 : 250 + myIndex * 120;
+    const offset = isMyTurn ? 0 : 250 + Math.max(0, myIndex) * 120;
     advanceRef.current = setTimeout(() => {
       callAction(room.code, { kind: "next" });
     }, RESULT_HOLD_MS + offset);
     return () => {
       if (advanceRef.current) clearTimeout(advanceRef.current);
     };
-  }, [room.awaitingResolve, room.potEmpty, room.updatedAt, isMyTurn, room.code, playerId, room.players]);
+  }, [room.awaitingResolve, room.potEmpty, room.updatedAt, isMyTurn, room.code, myIndex]);
 
   const submit = async (body: Record<string, unknown>) => {
     setBusy(true);
