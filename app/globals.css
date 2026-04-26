@@ -1,0 +1,83 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #0d0d0d;
+  --surface: #1a1a1a;
+  --border: #2a2a2a;
+  --cream: #f0ead6;
+  --muted: #8a8472;
+  --gold: #c9a84c;
+  --danger: #e74c3c;
+  --success: #2ecc71;
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--cream);
+  min-height: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  font-family: var(--font-body), Georgia, serif;
+  background-image:
+    radial-gradient(1200px 700px at 15% -10%, rgba(20, 50, 80, 0.35), transparent 60%),
+    radial-gradient(900px 600px at 110% 20%, rgba(15, 60, 35, 0.28), transparent 60%),
+    radial-gradient(700px 500px at 50% 120%, rgba(80, 30, 30, 0.2), transparent 60%);
+  background-attachment: fixed;
+}
+
+.font-display {
+  font-family: var(--font-display), Georgia, serif;
+}
+
+.glass {
+  background: linear-gradient(180deg, rgba(26, 26, 26, 0.85), rgba(20, 20, 20, 0.7));
+  border: 1px solid var(--border);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.card-face {
+  background: linear-gradient(180deg, #fbf6e6, #ece2c1);
+  color: #111;
+  border: 1px solid #d8cda1;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.card-back {
+  background:
+    repeating-linear-gradient(45deg, #2b1a1a 0 6px, #3a2222 6px 12px),
+    #2b1a1a;
+  border: 1px solid #5a3a2a;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+
+.card-slot {
+  border: 1.5px dashed rgba(201, 168, 76, 0.45);
+  color: rgba(201, 168, 76, 0.6);
+}
+
+input,
+button {
+  font-family: inherit;
+}
+
+input::placeholder {
+  color: rgba(138, 132, 114, 0.7);
+}
+
+::-webkit-scrollbar {
+  height: 8px;
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #2a2a2a;
+  border-radius: 8px;
+}
